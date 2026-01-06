@@ -1,14 +1,19 @@
-const { rateLimit } = require('./src/rateLimiter');
+const express = require ('express');
+const rateLimiter = require('./src/middlewares/rateLimiter');
 
-(async () => {
-  for (let i = 0; i < 5; i++) {
-    const res = await rateLimit({
-      key: 'rate_limit:test_user',
-      limit: 3,
-      windowMs: 10000
-    });
+const app = express();
 
-    console.log(res);
-  }
-})();
 
+app.use(
+  rateLimiter({
+    limit: 3, windowMs: 10000
+  })
+);
+
+app.get('/' , (req , res) => {
+  return res.json({message: "ok"})
+})
+
+app.listen(3000 , () => {
+  console.log('listening at port 3000')
+})
